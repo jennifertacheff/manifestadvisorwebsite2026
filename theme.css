@@ -66,9 +66,14 @@ html[data-theme="dark"] {
   --text-lagoon: #3fc1d0; --text-cobalt: #809fff; --text-sun: #ffe15a;
   --control-border: #948a82;
 }
-/* Bound the worst-case backdrop even when the animated object is black or white. */
-.manifest-home .hero-art { opacity: .3; }
-html[data-theme="dark"] .manifest-home .hero-art { opacity: .2; }
+/* The hero object paints at full palette strength on bone: black hero type clears
+   4.5:1 over every brand fill (cobalt #527aff is the tightest at 5.3:1), so nothing
+   has to be thinned down. */
+.manifest-home .hero-art { opacity: 1; }
+/* Dark mode is the one place the fill still has to be tempered: bone type over a
+   full-strength sun #ffe15a lands at 1.15:1. Compositing at .4 over #181716 keeps
+   the worst case at 4.9:1 while reading twice as saturated as the old .2. */
+html[data-theme="dark"] .manifest-home .hero-art { opacity: .4; }
 .manifest-home .hero-content { opacity: 1 !important; }
 .about-statement .word { opacity: 1; }
 .card-number, .article-attribution, .recreation-credit { color: var(--manifest-muted); }

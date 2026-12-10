@@ -3825,7 +3825,7 @@ const heroModelURL = 'data:model/gltf-binary;base64,Z2xURgIAAABUmQAAtAkAAEpTT057
 const heroHost = document.getElementById('hero-art');
 if (heroHost) {
   const heroReduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const heroPalette = ['#ff6b5e', '#a98bf5', '#4cc36f', '#3d68f5', '#3fc1d0', '#ffe15a'];
+  const heroPalette = ['#ff6b5e', '#a98bf5', '#4cc36f', '#527aff', '#3fc1d0', '#ffe15a'];
   const heroFallback = document.createElement('div');
   heroFallback.className = 'hero-shape-fallback';
   heroFallback.style.cssText = 'position:absolute;inset:0;pointer-events:none;transition:opacity .6s ease;';
