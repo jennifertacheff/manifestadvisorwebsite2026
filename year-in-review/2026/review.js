@@ -51,6 +51,7 @@
   const names = months.map(month => month.querySelector('h3 span').textContent);
   const next = portfolio.querySelector('.review-advance');
   let current = 0;
+  let available = [];
 
   const monthButtons = names.map((name, index) => {
     const button = document.createElement('button');
@@ -63,54 +64,76 @@
     return button;
   });
 
-  // A month shows its complete spread. A category spans the entire year.
-  function display(filter) {
-    const topic = filter?.dataset.category;
-    const byMonth = !filter;
-    let count = 0;
+  // Filter the calendar, keeping each month's stories and photos together.
+  function selectArea(filter) {
+    const topic = filter.dataset.category;
+    const marker = filter.querySelector('.review-icon')?.cloneNode();
+    if (marker) {
+      marker.removeAttribute('aria-hidden');
+      marker.setAttribute('role', 'img');
+      marker.setAttribute('aria-label', 'Matches ' + filter.textContent);
+    }
     filters.forEach(button => button.setAttribute('aria-pressed', String(button === filter)));
+    portfolio.querySelectorAll('.review-caption .review-icon').forEach(icon => icon.remove());
+    available = [];
     months.forEach((month, index) => {
-      const selected = byMonth && index === current;
-      monthButtons[index].setAttribute('aria-pressed', String(selected));
-      const stories = month.querySelectorAll('.review-story');
-      stories.forEach(story => {
-        story.hidden = !(selected || topic === 'all' || story.dataset.topic === topic);
-        if (!story.hidden) count++;
+      const matches = month.querySelectorAll(`.review-story[data-topic="${topic}"]`);
+      const enabled = topic === 'all' || matches.length > 0;
+      monthButtons[index].disabled = !enabled;
+      monthButtons[index].classList.toggle('is-match', matches.length > 0);
+      if (enabled) available.push(index);
+      if (marker) matches.forEach(story => {
+        story.querySelector('.review-caption .review-label').prepend(marker.cloneNode());
       });
-      month.hidden = !month.querySelector('.review-story:not([hidden])');
-      const aside = month.querySelector('.review-aside');
-      if (aside) aside.hidden = !selected && topic !== 'all';
     });
-    portfolio.classList.toggle('single-month', byMonth);
-    pager.hidden = !byMonth;
-    next.hidden = !byMonth;
-    status.textContent = byMonth ? names[current] : filter.textContent + ' · ' + count + ' stories';
-    pager.querySelector('span').textContent = String(current + 1).padStart(2, '0') + ' / ' + months.length;
-    next.querySelector('span').textContent = names[(current + 1) % months.length];
+    showMonth(available.includes(current) ? current : available[0]);
+  }
+
+  function adjacentMonth(index, step) {
+    const position = available.indexOf(index);
+    return available[(position + step + available.length) % available.length];
   }
 
   function showMonth(index) {
-    current = (index + months.length) % months.length;
-    display();
+    current = index;
+    months.forEach((month, i) => {
+      month.hidden = i !== current;
+      monthButtons[i].setAttribute('aria-pressed', String(i === current));
+    });
+    status.textContent = names[current];
+    const position = available.indexOf(current) + 1;
+    pager.querySelector('span').textContent = String(position).padStart(2, '0') + ' / ' + available.length;
+    next.querySelector('span').textContent = names[adjacentMonth(current, 1)];
+    pager.hidden = next.hidden = available.length < 2;
   }
 
-  filters.forEach(button => button.addEventListener('click', () => display(button)));
-  pager.firstElementChild.addEventListener('click', () => showMonth(current - 1));
-  pager.lastElementChild.addEventListener('click', () => showMonth(current + 1));
+  filters.forEach(button => {
+    const topic = button.dataset.category;
+    button.disabled = topic !== 'all' && !portfolio.querySelector(`.review-story[data-topic="${topic}"]`);
+    button.addEventListener('click', () => selectArea(button));
+  });
+  pager.firstElementChild.addEventListener('click', () => showMonth(adjacentMonth(current, -1)));
+  pager.lastElementChild.addEventListener('click', () => showMonth(adjacentMonth(current, 1)));
   calendar.addEventListener('keydown', event => {
     const index = monthButtons.indexOf(event.target);
-    const destinations = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: months.length - 1 };
+    const destinations = {
+      ArrowLeft: adjacentMonth(index, -1),
+      ArrowRight: adjacentMonth(index, 1),
+      Home: available[0],
+      End: available[available.length - 1]
+    };
     if (!Object.hasOwn(destinations, event.key)) return;
     event.preventDefault();
     showMonth(destinations[event.key]);
     monthButtons[current].focus();
   });
   next.addEventListener('click', () => {
-    showMonth(current + 1);
+    showMonth(adjacentMonth(current, 1));
     monthButtons[current].focus({ preventScroll: true });
     calendar.scrollIntoView({ block: 'start' });
   });
-  showMonth(0);
+  portfolio.classList.add('single-month');
+  selectArea(controls.querySelector('[data-category="all"]'));
   controls.hidden = false;
 
   // Keep the original image links usable on browsers without modal dialogs.
