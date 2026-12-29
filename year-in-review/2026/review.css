@@ -85,6 +85,7 @@
   letter-spacing: -.032em;
   text-wrap: pretty;
 }
+.review-reflection .word { display: inline-block; }
 .review-ticker {
   overflow: hidden;
   padding-block: 16px;

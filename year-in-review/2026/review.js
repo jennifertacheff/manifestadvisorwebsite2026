@@ -14,6 +14,33 @@
   window.addEventListener('motionchange', syncTicker);
   syncTicker();
 
+  // Match the homepage statement: each letter lights up in a brand color on hover.
+  // Screen readers get the intact sentence instead of individual letters.
+  const highlights = ['coral', 'lilac', 'grass', 'lagoon', 'cobalt', 'sun'];
+  document.querySelectorAll('.review-reflection p').forEach(paragraph => {
+    const text = paragraph.textContent.trim();
+    const readable = document.createElement('span');
+    readable.className = 'sr-only';
+    readable.textContent = text;
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden', 'true');
+    text.split(/\s+/).forEach((word, index) => {
+      if (index) visual.append(' ');
+      const wordElement = document.createElement('span');
+      wordElement.className = 'word';
+      for (const character of word) {
+        const letter = document.createElement('span');
+        letter.className = 'statement-letter';
+        letter.textContent = character;
+        const color = highlights[Math.floor(Math.random() * highlights.length)];
+        letter.style.setProperty('--letter-highlight', `var(--text-${color})`);
+        wordElement.append(letter);
+      }
+      visual.append(wordElement);
+    });
+    paragraph.replaceChildren(readable, visual);
+  });
+
   const portfolio = document.querySelector('.review-portfolio');
   const controls = portfolio.querySelector('.review-controls');
   const months = [...portfolio.querySelectorAll('.review-month')];
