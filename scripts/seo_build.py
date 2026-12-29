@@ -98,6 +98,9 @@ PAGES = {
     'work/': dict(kind='collection', crumb='Work',
                   title='Selected Work & Case Studies',
                   description='Case studies from Manifest Advisors and Jennifer Tacheff across growth, venture, brand, leadership, innovation, and social impact.'),
+    'year-in-review/2026/': dict(kind='page', crumb='2026 Year in Review',
+                                 title='2026 Year in Review',
+                                 description='Explore a year of work with Jennifer Tacheff and Manifest Advisors, from venture fund launches and AI strategy to founder retreats and civic projects.'),
     'work/alana-karen/': dict(kind='case', crumb='Alana Karen',
                               title='Alana Karen: Personal Brand Case Study',
                               description='How Jennifer Tacheff helped technology leader, author, and speaker Alana Karen with personal brand, marketing, and positioning.'),
@@ -286,7 +289,7 @@ def sitewide_graph():
 def breadcrumb(path, meta):
     items = [('Home', '')]
     parts = path.strip('/').split('/') if path else []
-    if len(parts) == 2:
+    if len(parts) == 2 and parts[0] in SECTION_CRUMBS:
         items.append((SECTION_CRUMBS[parts[0]], parts[0] + '/'))
     if path:
         items.append((meta['crumb'], path))
@@ -516,6 +519,7 @@ Several unrelated organizations use similar names. Manifest Advisors at {SITE_UR
 ## Work and proof
 
 - [Selected work]({L('work/')}): Case studies across growth, venture, brand, leadership, innovation, and social impact.
+- [2026 Year in Review]({L('year-in-review/2026/')}): A month-by-month look at the funds, products, and communities Manifest helped build in 2026.
 - [Testimonials]({L('testimonials/')}): 28 recommendations from founders, executives, and collaborators.
 
 ## Optional
