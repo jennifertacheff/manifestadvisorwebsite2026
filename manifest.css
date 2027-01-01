@@ -14,25 +14,25 @@
   --manifest-rule: rgba(9, 9, 9, .2);
 }
 
-/* A trail of brand colors, scoped to the homepage introduction. */
-.about-statement .statement-letter {
+/* A trail of brand colors, shared by the homepage and Year in Review statements. */
+.statement-letter {
   color: inherit;
   transition: color 900ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .about-statement .statement-letter:hover {
+  .statement-letter:hover {
     color: var(--letter-highlight);
     transition-duration: 60ms;
   }
 }
 
-.motion-paused .about-statement .statement-letter {
+.motion-paused .statement-letter {
   transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-statement .statement-letter { transition: none; }
+  .statement-letter { transition: none; }
 }
 
 /* Brand and navigation */
