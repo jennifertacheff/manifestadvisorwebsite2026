@@ -29,3 +29,18 @@
 /* Long unbreakable words (product names, domains, URLs) wrap instead of being
    cut off by the clipped page gutters on narrow screens. */
 h1,h2,h3,h4,h5,h6,p,li,figcaption,blockquote,dd,dt{overflow-wrap:break-word}
+
+/* Keep native list boxes and forced-colors controls intact. */
+@media (forced-colors: none) {
+  select:not([multiple]):is(:not([size]), [size="0"], [size="1"]) {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 3.5 6 8.5 11 3.5' stroke='%23090909' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-position: right 16px center;
+    background-repeat: no-repeat;
+    background-size: 12px 12px;
+  }
+  html[data-theme="dark"] select:not([multiple]):is(:not([size]), [size="0"], [size="1"]) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 3.5 6 8.5 11 3.5' stroke='%23f5f0eb' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  }
+}

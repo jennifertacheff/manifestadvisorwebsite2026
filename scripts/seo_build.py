@@ -70,7 +70,7 @@ PAGES = {
                    description='Jennifer Tacheff founded Manifest Advisors in 2019. Growth strategist, executive coach, Techstars All-Star Mentor, and UC Berkeley Haas lecturer.'),
     'contact/': dict(kind='contact', crumb='Contact',
                      title='Contact Jennifer Tacheff',
-                     description='Get in touch with Manifest Advisors: connect with founder Jennifer Tacheff on LinkedIn to talk growth strategy, fundraising, storytelling, and leadership.'),
+                     description='Use the Manifest Advisors contact form to ask Jennifer Tacheff about growth strategy, fundraising, storytelling, or leadership.'),
     'brand/': dict(kind='page', crumb='Brand assets',
                    title='Brand Assets & Logo Downloads',
                    description='Download the Manifest wordmark for light or dark backgrounds. Transparent SVG logos for presentations, stories, and collaborations.'),
@@ -506,7 +506,7 @@ Several unrelated organizations use similar names. Manifest Advisors at {SITE_UR
 - [Home]({L('')}): Overview of Manifest Advisors, its five services, and selected client stories.
 - [FAQ]({L('faq/')}): Plain answers about what Manifest Advisors does, who founded it, who it works with, and how engagements start.
 - [About Jennifer Tacheff]({L('about/')}): Founder biography and full career history.
-- [Contact]({L('contact/')}): Connect with Jennifer Tacheff on LinkedIn.
+- [Contact]({L('contact/')}): Send Jennifer Tacheff a message through the contact form or connect on LinkedIn.
 
 ## Services
 

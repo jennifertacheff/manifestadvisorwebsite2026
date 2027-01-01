@@ -192,7 +192,7 @@
   // and the shape matching a hovered or focused topic swells into the center.
   const orbit = document.querySelector('.contact-orbit');
   if (orbit) {
-    const stage = orbit.parentElement;
+    const stage = orbit.closest('.contact-stage');
     const rings = [...orbit.children];
     const isPaused = () => reduce.matches || document.body.classList.contains('motion-paused');
     const spotlight = (active) => rings.forEach((ring, index) => {

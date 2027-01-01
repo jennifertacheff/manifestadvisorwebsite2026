@@ -41,7 +41,24 @@ logos, fonts, and animation data. The homepage's 3D hero shape is embedded
 (base64 GLB) in assets/hero.js. pages.json is the blog search
 index. manifest-data.js contains homepage carousel and testimonial data.
 
-The contact actions link to Jennifer's booking scheduler and LinkedIn profile.
+CONTACT FORM
+Delivery uses Web3Forms Pro and Cloudflare Turnstile. Set up both before launch.
+
+1. In https://app.web3forms.com/ verify Jennifer’s inbox as the recipient
+   and select the contact form. Turnstile requires Web3Forms Pro.
+2. Create a Managed Turnstile widget for manifestadviso.rs in Cloudflare.
+3. In the Web3Forms form settings, select Turnstile as the CAPTCHA provider,
+   enter the Cloudflare secret key and save. Keep this secret out of Git,
+   client code, and PRs. Web3Forms must validate tokens on the server.
+4. In contact/index.html set the hidden access_key value to the public
+   Web3Forms access key and data-sitekey on #contact-turnstile to Cloudflare's
+   public site key. If either is blank, the form stays disabled with LinkedIn
+   available as an alternative.
+5. Test on an allowed HTTPS hostname. Check that Web3Forms rejects requests
+   without a valid cf-turnstile-response. Send a test inquiry and confirm
+   "New inquiry | Manifest Advisors" arrives and Reply addresses the visitor.
+
+https://docs.web3forms.com/getting-started/pro-features/cloudflare-turnstile-captcha
 
 SEO AND STRUCTURED DATA (scripts/seo_build.py)
 scripts/seo_build.py is the single source of truth for the site URL
