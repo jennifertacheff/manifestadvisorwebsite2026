@@ -49,7 +49,7 @@
     });
   };
 
-  document.querySelectorAll('.review-lead h1, .review-intro p, .review-reflection p').forEach(statement => {
+  document.querySelectorAll('.review-lead h1, .review-intro p, .review-portfolio > h2, .review-reflection p').forEach(statement => {
     const readable = document.createElement('span');
     readable.className = 'sr-only';
     readable.textContent = statement.textContent.replace(/\s+/g, ' ').trim();
