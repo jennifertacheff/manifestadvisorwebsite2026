@@ -68,7 +68,10 @@
   const status = controls.querySelector('[role="status"]');
   const names = months.map(month => month.querySelector('h3 span').textContent);
   const next = portfolio.querySelector('.review-advance');
-  let current = 0;
+  // The page opens on the month marked in the markup, which is also the one the
+  // stylesheet shows before this script runs.
+  const opening = months.findIndex(month => month.hasAttribute('data-initial'));
+  let current = opening < 0 ? 0 : opening;
   let available = [];
 
   const monthButtons = names.map((name, index) => {
