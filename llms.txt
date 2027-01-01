@@ -26,7 +26,7 @@ Several unrelated organizations use similar names. Manifest Advisors at manifest
 - [Home](https://manifestadviso.rs/): Overview of Manifest Advisors, its five services, and selected client stories.
 - [FAQ](https://manifestadviso.rs/faq/): Plain answers about what Manifest Advisors does, who founded it, who it works with, and how engagements start.
 - [About Jennifer Tacheff](https://manifestadviso.rs/about/): Founder biography and full career history.
-- [Contact](https://manifestadviso.rs/contact/): Connect with Jennifer Tacheff on LinkedIn.
+- [Contact](https://manifestadviso.rs/contact/): Send Jennifer Tacheff a message through the contact form or connect on LinkedIn.
 
 ## Services
 
