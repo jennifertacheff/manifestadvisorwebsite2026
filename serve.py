@@ -8,13 +8,21 @@ import threading
 import webbrowser
 
 
+class PreviewHandler(SimpleHTTPRequestHandler):
+    """Work in progress is never worth caching: an edited file should just show up."""
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store, must-revalidate')
+        super().end_headers()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--no-browser', action='store_true')
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
-    handler = partial(SimpleHTTPRequestHandler, directory=str(root))
+    handler = partial(PreviewHandler, directory=str(root))
     try:
         server = ThreadingHTTPServer(('127.0.0.1', args.port), handler)
     except OSError:
