@@ -17,28 +17,46 @@
   // Match the homepage statement: each letter lights up in a brand color on hover.
   // Screen readers get the intact sentence instead of individual letters.
   const highlights = ['coral', 'lilac', 'grass', 'lagoon', 'cobalt', 'sun'];
-  document.querySelectorAll('.review-reflection p').forEach(paragraph => {
-    const text = paragraph.textContent.trim();
+
+  // One word, with every letter given its own color to reveal on hover.
+  const colorWord = word => {
+    const wordElement = document.createElement('span');
+    wordElement.className = 'word';
+    for (const character of word) {
+      const letter = document.createElement('span');
+      letter.className = 'statement-letter';
+      letter.textContent = character;
+      const color = highlights[Math.floor(Math.random() * highlights.length)];
+      letter.style.setProperty('--letter-highlight', `var(--text-${color})`);
+      wordElement.append(letter);
+    }
+    return wordElement;
+  };
+
+  // Walk the original markup so line breaks survive and text that is already
+  // hidden from view is not repeated on screen.
+  const colorNodes = (source, target) => {
+    source.childNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        for (const part of node.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (!/\S/.test(part)) {
+            if (target.lastChild) target.append(' ');
+          } else target.append(colorWord(part));
+        }
+      } else if (node.nodeName === 'BR') target.append(node.cloneNode());
+      else if (!node.classList?.contains('sr-only')) colorNodes(node, target);
+    });
+  };
+
+  document.querySelectorAll('.review-lead h1, .review-intro p, .review-reflection p').forEach(statement => {
     const readable = document.createElement('span');
     readable.className = 'sr-only';
-    readable.textContent = text;
+    readable.textContent = statement.textContent.replace(/\s+/g, ' ').trim();
     const visual = document.createElement('span');
     visual.setAttribute('aria-hidden', 'true');
-    text.split(/\s+/).forEach((word, index) => {
-      if (index) visual.append(' ');
-      const wordElement = document.createElement('span');
-      wordElement.className = 'word';
-      for (const character of word) {
-        const letter = document.createElement('span');
-        letter.className = 'statement-letter';
-        letter.textContent = character;
-        const color = highlights[Math.floor(Math.random() * highlights.length)];
-        letter.style.setProperty('--letter-highlight', `var(--text-${color})`);
-        wordElement.append(letter);
-      }
-      visual.append(wordElement);
-    });
-    paragraph.replaceChildren(readable, visual);
+    colorNodes(statement, visual);
+    statement.replaceChildren(readable, visual);
   });
 
   const portfolio = document.querySelector('.review-portfolio');
@@ -77,7 +95,7 @@
     portfolio.querySelectorAll('.review-caption .review-icon').forEach(icon => icon.remove());
     available = [];
     months.forEach((month, index) => {
-      const matches = month.querySelectorAll(`.review-story[data-topic="${topic}"]`);
+      const matches = month.querySelectorAll(`.review-story[data-topic~="${topic}"]`);
       const enabled = topic === 'all' || matches.length > 0;
       monthButtons[index].disabled = !enabled;
       monthButtons[index].classList.toggle('is-match', matches.length > 0);
@@ -94,6 +112,15 @@
     return available[(position + step + available.length) % available.length];
   }
 
+  // The live home page renders at desktop width and is then shrunk to the card, so
+  // its hero keeps the desktop layout instead of reflowing to a sliver. A hidden
+  // month measures zero, so the screenshot underneath stands in until it is shown.
+  const liveCards = [...document.querySelectorAll('.review-live')];
+  const fitLive = () => liveCards.forEach(card => {
+    if (card.clientWidth) card.style.setProperty('--shrink', card.clientWidth / 1440);
+  });
+  window.addEventListener('resize', fitLive);
+
   function showMonth(index) {
     current = index;
     months.forEach((month, i) => {
@@ -101,6 +128,7 @@
       monthButtons[i].setAttribute('aria-pressed', String(i === current));
     });
     status.textContent = names[current];
+    fitLive();
     const position = available.indexOf(current) + 1;
     pager.querySelector('span').textContent = String(position).padStart(2, '0') + ' / ' + available.length;
     next.querySelector('span').textContent = names[adjacentMonth(current, 1)];
@@ -109,7 +137,7 @@
 
   filters.forEach(button => {
     const topic = button.dataset.category;
-    button.disabled = topic !== 'all' && !portfolio.querySelector(`.review-story[data-topic="${topic}"]`);
+    button.disabled = topic !== 'all' && !portfolio.querySelector(`.review-story[data-topic~="${topic}"]`);
     button.addEventListener('click', () => selectArea(button));
   });
   pager.firstElementChild.addEventListener('click', () => showMonth(adjacentMonth(current, -1)));
@@ -136,6 +164,60 @@
   selectArea(controls.querySelector('[data-category="all"]'));
   controls.hidden = false;
 
+  // The video still loads its player only on demand, and drops it again on close
+  // so playback stops. Without dialog support the link opens the player page.
+  const player = document.querySelector('.review-player');
+  const frame = player.querySelector('.review-frame');
+  const shapeFrame = (width, height) => {
+    frame.style.setProperty('--w', width);
+    frame.style.setProperty('--h', height);
+  };
+  function openVideo(link) {
+    let media;
+    if (/\.(mp4|webm|mov)(\?|$)/i.test(link.getAttribute('href'))) {
+      // A clip we host plays in the dialog itself, sized to its own shape. The
+      // click that opened the dialog is the gesture that lets it start aloud.
+      const thumbnail = link.querySelector('img');
+      media = document.createElement('video');
+      media.src = link.getAttribute('href');
+      media.controls = media.playsInline = true;
+      if (thumbnail) {
+        media.poster = thumbnail.currentSrc || thumbnail.src;
+        shapeFrame(thumbnail.naturalWidth || 16, thumbnail.naturalHeight || 9);
+      }
+      media.addEventListener('loadedmetadata', () => shapeFrame(media.videoWidth, media.videoHeight));
+    } else {
+      media = document.createElement('iframe');
+      media.src = link.href;
+      media.allow = 'accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;';
+      media.allowFullscreen = true;
+    }
+    media.title = link.getAttribute('aria-label') || 'Video';
+    frame.replaceChildren(media);
+    player.showModal();
+    media.play?.().catch(() => {});
+  }
+  // Removing the embed is what stops playback, so every dismissal does it at once
+  // rather than waiting on the close event. The guarded listener is the backstop,
+  // and skips a late event that would otherwise wipe a freshly reopened video.
+  const stopVideo = () => {
+    frame.replaceChildren();
+    frame.style.removeProperty('--w');
+    frame.style.removeProperty('--h');
+  };
+  function dismissVideo() {
+    stopVideo();
+    if (player.open) player.close();
+  }
+  player.addEventListener('cancel', stopVideo);
+  player.addEventListener('close', () => {
+    if (!player.open) stopVideo();
+  });
+  player.querySelector('.review-close').addEventListener('click', dismissVideo);
+  player.addEventListener('click', event => {
+    if (event.target === player) dismissVideo();
+  });
+
   // Keep the original image links usable on browsers without modal dialogs.
   const viewer = document.querySelector('.review-viewer');
   if (!viewer.showModal) return;
@@ -155,8 +237,15 @@
   portfolio.addEventListener('click', event => {
     const link = event.target.closest('.review-image');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.classList.contains('review-live')) return;
+    if (link.classList.contains('review-video')) {
+      if (!player.showModal) return;
+      event.preventDefault();
+      openVideo(link);
+      return;
+    }
     event.preventDefault();
-    gallery = [...link.closest('.review-month').querySelectorAll('.review-image')]
+    gallery = [...link.closest('.review-month').querySelectorAll('.review-image:not(.review-video)')]
       .filter(item => !item.closest('[hidden]'));
     showImage(gallery.indexOf(link));
     viewer.showModal();
