@@ -45,7 +45,20 @@
   text-wrap: pretty;
 }
 .review-intro { max-width: 31em; }
+/* Three steps under the H1: the opening statement, the supporting line, then body
+   copy. The statement stays well clear of the H1 so the headline still leads. */
+.review-intro .review-intro-statement {
+  font-size: clamp(31px, 3.1vw, 50px);
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.review-intro .intro-accent,
+.review-intro .intro-accent .statement-letter { color: var(--text-lilac); }
 .review-intro .review-intro-lede { font-size: clamp(21px, 1.78vw, 29px); line-height: 1.32; }
+.review-intro .review-intro-lede strong { font-weight: 600; }
+.review-intro .review-intro-statement + p { margin-top: clamp(22px, 2vw, 34px); }
+.review-intro .review-intro-lede + p { margin-top: clamp(20px, 1.7vw, 30px); }
 .review-intro p + p, .review-reflection p + p, .review-next p + p { margin-top: .9em; }
 .review-cta { margin-top: 30px; padding: 13px 21px; gap: 25px; }
 .review-cta span { font: 21px/1 Feixen, sans-serif; }
@@ -137,6 +150,7 @@ html[data-theme="dark"] .review-ticker span { color: #7050ad; }
   .review-lead h1 { font-size: clamp(106px, 15svh, 175px); }
   .review-lead { margin-bottom: 40px; }
   .review-intro { font-size: clamp(18px, 1.35vw, 24px); }
+  .review-intro .review-intro-statement { font-size: clamp(31px, 2.75vw, 44px); }
   .review-intro .review-intro-lede { font-size: clamp(21px, 1.6vw, 29px); }
   .review-intro .review-cta { margin-top: 22px; }
 }

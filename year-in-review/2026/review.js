@@ -45,7 +45,13 @@
           } else target.append(colorWord(part));
         }
       } else if (node.nodeName === 'BR') target.append(node.cloneNode());
-      else if (!node.classList?.contains('sr-only')) colorNodes(node, target);
+      else if (!node.classList?.contains('sr-only')) {
+        // Keep the element itself, so emphasis and brand-colored spans survive the
+        // split, and color the words inside it.
+        const wrapper = node.cloneNode(false);
+        colorNodes(node, wrapper);
+        target.append(wrapper);
+      }
     });
   };
 
