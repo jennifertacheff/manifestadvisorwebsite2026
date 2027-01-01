@@ -276,6 +276,10 @@ html[data-theme="dark"] .review-filters :is(button:enabled:hover, [aria-pressed=
   text-wrap: balance;
 }
 .review-month h3 .review-label { display: block; margin-bottom: 18px; }
+/* The deferred script hides the other months; until it runs, show only the one
+   the page opens on so the default never flashes an earlier month first.
+   Without JavaScript the class is never set and every month stays visible. */
+.js-review .review-portfolio:not(.single-month) .review-month:not([data-initial]) { display: none; }
 .single-month .review-month { margin-top: 18px; }
 .single-month .review-month h3 { border: none; padding-top: 0; }
 .single-month .review-month h3 span { display: none; }
