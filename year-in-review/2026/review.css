@@ -154,6 +154,21 @@ html[data-theme="dark"] .review-ticker span { color: #7050ad; }
   .review-intro .review-intro-lede { font-size: clamp(21px, 1.6vw, 29px); }
   .review-intro .review-cta { margin-top: 22px; }
 }
+/* The whole hero lands on the first screen: sized against viewport height so the
+   statement, the copy and the button stay above the fold as the window shortens.
+   Below 1081px the hero stacks and scrolling is expected. */
+@media (min-width: 1081px) {
+  .review-hero { padding-block: clamp(88px, 10svh, 150px) clamp(34px, 4svh, 90px); }
+  .review-lead { margin-bottom: clamp(14px, 2.2svh, 44px); }
+  .review-lead h1 { font-size: min(10.2vw, 15svh, 175px); }
+  .review-intro { font-size: clamp(16px, 2svh, 22px); }
+  .review-intro .review-intro-statement { font-size: clamp(26px, 4.2svh, 46px); }
+  .review-intro .review-intro-lede { font-size: clamp(18px, 2.45svh, 27px); }
+  .review-intro .review-intro-statement + p { margin-top: clamp(11px, 2svh, 30px); }
+  .review-intro .review-intro-lede + p { margin-top: clamp(11px, 1.8svh, 26px); }
+  .review-intro p + p { margin-top: .7em; }
+  .review-intro .review-cta { margin-top: clamp(12px, 2.1svh, 28px); }
+}
 @media (max-width: 1080px) {
   .review-numbers dl { grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 44px 4vw; }
   .review-numbers dt { font-size: 13vw; }
